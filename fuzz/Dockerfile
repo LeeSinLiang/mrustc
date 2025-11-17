@@ -29,10 +29,26 @@ RUN git clone --depth 1 https://github.com/thepowersgang/mrustc.git $SRC/mrustc
 # Set working directory
 WORKDIR $SRC/mrustc
 
-# Create fuzz directory and copy fuzzer sources
+# Create fuzz directory and copy all fuzzer sources
 RUN mkdir -p fuzz
-COPY fuzz_lexer.cpp fuzzer_stubs.cpp fuzz/
-COPY fuzz_lexer_seed_corpus.zip fuzz_lexer.options fuzz/
+
+# Copy all fuzzer harnesses
+COPY fuzz_lexer.cpp fuzz/
+COPY fuzz_hir_deserialise.cpp fuzz/
+COPY fuzz_expr_parser.cpp fuzz/
+
+# Copy all fuzzer stubs (different fuzzers may need different stubs)
+COPY fuzzer_stubs.cpp fuzz/
+COPY fuzzer_stubs_expr_parser.cpp fuzz/
+
+# Copy seed corpus archives for all fuzzers
+COPY fuzz_lexer_seed_corpus.zip fuzz/
+COPY fuzz_hir_deserialise_seed_corpus.zip fuzz/
+COPY fuzz_expr_parser_seed_corpus.zip fuzz/
+
+# Copy fuzzer options and dictionaries (only lexer has these currently)
+COPY fuzz_lexer.options fuzz/
+COPY fuzz_lexer.dict fuzz/
 
 # Copy build script to $SRC (required by OSS-Fuzz)
 COPY build.sh $SRC/

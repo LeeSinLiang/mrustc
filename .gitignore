@@ -73,5 +73,5 @@ fuzz/corpus/
 fuzz/findings/
 fuzz/*.o
 crash-*
-copy_to_ossfuzz.sh
+# copy_to_ossfuzz.sh
 leak-*

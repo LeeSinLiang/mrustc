@@ -1,4 +1,6 @@
 #!/bin/bash -eu
+# Enable pipefail to catch compilation errors when piping to tee
+set -o pipefail
 # Copyright 2025 Google LLC
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
@@ -104,6 +106,9 @@ if $CXX $MRUSTC_CXXFLAGS \
 
     echo "[✓] Successfully built fuzz_hir_deserialise"
     BUILT_FUZZERS+=("fuzz_hir_deserialise")
+
+    # Copy seed corpus if available
+    [ -f fuzz/fuzz_hir_deserialise_seed_corpus.zip ] && cp fuzz/fuzz_hir_deserialise_seed_corpus.zip "$OUT/"
 else
     echo "[✗] Failed to build fuzz_hir_deserialise"
     FAILED_FUZZERS+=("fuzz_hir_deserialise")
@@ -136,6 +141,9 @@ if $CXX $MRUSTC_CXXFLAGS \
 
     echo "[✓] Successfully built fuzz_expr_parser"
     BUILT_FUZZERS+=("fuzz_expr_parser")
+
+    # Copy seed corpus if available
+    [ -f fuzz/fuzz_expr_parser_seed_corpus.zip ] && cp fuzz/fuzz_expr_parser_seed_corpus.zip "$OUT/"
 else
     echo "[✗] Failed to build fuzz_expr_parser"
     FAILED_FUZZERS+=("fuzz_expr_parser")
