@@ -302,7 +302,8 @@ bool issym(Codepoint ch)
 {
     if('0' <= ch.v && ch.v <= '9')
         return true;
-    if( ::std::isalpha(ch.v) )
+    // Only call isalpha() for ASCII values (0-127) to avoid undefined behavior
+    if( ch.v < 128 && ::std::isalpha(ch.v) )
         return true;
     if( ch == '_' )
         return true;

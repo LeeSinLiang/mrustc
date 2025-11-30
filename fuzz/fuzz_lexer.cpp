@@ -60,7 +60,7 @@ static bool enable_recovery = true;
 
 static void signal_handler(int signum) {
     if (enable_recovery && in_fuzzer && signum == SIGABRT) {
-        // BUG() or TODO was hit - jump back instead of crashing
+        // jump back instead of crashing
         siglongjmp(jump_buffer, 1);
     }
     // For other signals, let default handler run
@@ -72,13 +72,13 @@ static void signal_handler(int signum) {
 static void init_recovery_mode() {
     static bool initialized = false;
     if (!initialized) {
-        const char* no_recover = std::getenv("FUZZER_NO_RECOVER");
+        const char* no_recover = std::getenv("FUZZER_NO_RECOVER"); // disable siglongjmp
         enable_recovery = !(no_recover && no_recover[0] == '1');
         initialized = true;
 
         if (!enable_recovery) {
             // Leak detection mode - let BUG() crash to find real memory leaks
-            fprintf(stderr, "[FUZZER] Recovery disabled - will crash on BUG() to detect leaks\n");
+            fprintf(stderr, "[FUZZER] Recovery disabled - will crash on BUG(z) to detect leaks\n");
         }
     }
 }

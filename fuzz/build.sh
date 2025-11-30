@@ -46,7 +46,15 @@ cd "$SRC/mrustc" || cd "$SRC"
 echo "[*] Building mrustc fuzzers..."
 echo "    CXX=$CXX"
 echo "    CXXFLAGS=$CXXFLAGS"
+echo "    LIB_FUZZING_ENGINE=$LIB_FUZZING_ENGINE"
 echo "    OUT=$OUT"
+echo ""
+echo "[*] Checking if CXXFLAGS includes sanitizers:"
+if echo "$CXXFLAGS" | grep -q "sanitize"; then
+    echo "    ✓ Sanitizer flags detected in CXXFLAGS"
+else
+    echo "    ⚠ NO sanitizer flags in CXXFLAGS - builds will not have ASan!"
+fi
 
 # If using standalone mode, build the stub first
 if [[ "$LIB_FUZZING_ENGINE" == *"standalone_fuzzer_stub"* ]]; then
@@ -79,6 +87,19 @@ if $CXX $MRUSTC_CXXFLAGS \
     -o "$OUT/fuzz_lexer" 2>&1 | tee /tmp/fuzz_lexer_build.log; then
 
     echo "[✓] Successfully built fuzz_lexer"
+
+    # Verify AddressSanitizer is enabled
+    if command -v nm >/dev/null 2>&1; then
+        if nm "$OUT/fuzz_lexer" 2>/dev/null | grep -q __asan; then
+            echo "    ✓ AddressSanitizer symbols detected"
+        else
+            echo "    ⚠ WARNING: No AddressSanitizer symbols found!"
+            echo "    This is expected if using standalone build mode"
+        fi
+    else
+        echo "    ⓘ nm not available, skipping ASan verification"
+    fi
+
     BUILT_FUZZERS+=("fuzz_lexer")
 
     # Copy seed corpus and options
@@ -105,6 +126,19 @@ if $CXX $MRUSTC_CXXFLAGS \
     -o "$OUT/fuzz_hir_deserialise" 2>&1 | tee /tmp/fuzz_hir_build.log; then
 
     echo "[✓] Successfully built fuzz_hir_deserialise"
+
+    # Verify AddressSanitizer is enabled
+    if command -v nm >/dev/null 2>&1; then
+        if nm "$OUT/fuzz_hir_deserialise" 2>/dev/null | grep -q __asan; then
+            echo "    ✓ AddressSanitizer symbols detected"
+        else
+            echo "    ⚠ WARNING: No AddressSanitizer symbols found!"
+            echo "    This is expected if using standalone build mode"
+        fi
+    else
+        echo "    ⓘ nm not available, skipping ASan verification"
+    fi
+
     BUILT_FUZZERS+=("fuzz_hir_deserialise")
 
     # Copy seed corpus if available
@@ -120,6 +154,9 @@ fi
 # ============================================================================
 echo ""
 echo "[*] Building fuzz_expr_parser..."
+echo "    Debug: CXXFLAGS=$CXXFLAGS"
+echo "    Debug: MRUSTC_CXXFLAGS=$MRUSTC_CXXFLAGS"
+echo "    Debug: LIB_FUZZING_ENGINE=$LIB_FUZZING_ENGINE"
 echo "    Attempting build with comprehensive stubs..."
 
 # Try building with comprehensive stubs that provide minimal implementations
@@ -140,6 +177,19 @@ if $CXX $MRUSTC_CXXFLAGS \
     -o "$OUT/fuzz_expr_parser" 2>&1 | tee /tmp/fuzz_expr_build.log; then
 
     echo "[✓] Successfully built fuzz_expr_parser"
+
+    # Verify AddressSanitizer is enabled
+    if command -v nm >/dev/null 2>&1; then
+        if nm "$OUT/fuzz_expr_parser" 2>/dev/null | grep -q __asan; then
+            echo "    ✓ AddressSanitizer symbols detected"
+        else
+            echo "    ⚠ WARNING: No AddressSanitizer symbols found!"
+            echo "    This is expected if using standalone build mode"
+        fi
+    else
+        echo "    ⓘ nm not available, skipping ASan verification"
+    fi
+
     BUILT_FUZZERS+=("fuzz_expr_parser")
 
     # Copy seed corpus if available
